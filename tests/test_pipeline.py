@@ -39,6 +39,7 @@ class TestRealEstatePipeline(unittest.TestCase):
         self.assertLess(after["std"], before["std"])
         self.assertLess(abs(after["skew"]), abs(before["skew"]))
         self.assertTrue((self.clean_df["price_per_sqft_normalized"] > 0).all())
+        self.assertGreater(self.clean_df["price_per_sqft_normalized"].median(), 5000.0)
 
     def test_sqlite_schema_views_and_queries(self) -> None:
         conn = sqlite3.connect(DB_PATH)

@@ -3,35 +3,35 @@
 ## Hedonic Statistical Model Performance (5-Fold CV)
 - **Training Sample (Clean Sold Comps):** 1,002 records
 
-| Modeling Dataset | R² | RMSE ($) | MAE ($) | MAPE (%) |
+| Modeling Dataset | R² | RMSE (INR) | MAE (INR) | MAPE (%) |
 |---|---:|---:|---:|---:|
-| Raw Sold Data (With Outliers) | 0.1832 | $530,910 | $124,040 | 14.36% |
-| Normalized Clean Sold Data | 0.9609 | $47,469 | $34,142 | 5.78% |
+| Raw Sold Data (With Outliers) | 0.1832 | ₹45,139,217 | ₹10,546,705 | 14.36% |
+| Normalized Clean Sold Data | 0.9608 | ₹4,040,619 | ₹2,901,123 | 5.76% |
 
 ## Submarket Yield & Undervaluation Leaderboard
-| Neighborhood | Region | Median Sold $/SqFt | YoY Growth | Avg Net Cap Rate | Avg CMA Discount | Yield Score | Quadrant |
+| Neighborhood | Region | Median Sold ₹/SqFt | YoY Growth | Avg Net Cap Rate | Avg CMA Discount | Yield Score | Quadrant |
 |---|---|---:|---:|---:|---:|---:|---|
-| Southpark Commons | South | $215.60 | 14.6% | 5.92% | 7.33% | 78.7 | High-Yield Undervalued |
-| Northgate Village | North-East | $235.20 | 14.9% | 5.31% | 7.10% | 72.7 | High-Yield Undervalued |
-| Eastside Arts | East | $289.02 | 9.5% | 5.02% | 4.17% | 60.8 | High-Yield Undervalued |
-| Riverside Heights | Central-East | $334.35 | 12.2% | 3.84% | 5.59% | 56.9 | High-Yield Undervalued |
-| Tech Corridor | North | $364.10 | 6.6% | 3.68% | 2.21% | 40.4 | Overheated / Low Yield |
-| Cedar Ridge | North-West | $262.43 | 5.4% | 3.69% | 2.86% | 39.7 | High-Yield Core |
-| Harbor View | South-West | $384.81 | 9.7% | 2.84% | 1.88% | 37.5 | Appreciation / Premium |
-| Downtown Core | Central | $481.73 | 8.2% | 2.65% | 3.41% | 35.9 | Overheated / Low Yield |
-| Westlake Hills | West | $443.13 | 4.7% | 2.53% | 3.81% | 29.8 | Overheated / Low Yield |
-| Oakwood Estates | West | $296.76 | 1.5% | 2.95% | -0.34% | 21.0 | Overheated / Low Yield |
+| Southpark Commons | South | ₹18,366.88 | 15.0% | 5.93% | 7.46% | 78.9 | High-Yield Undervalued |
+| Northgate Village | North-East | ₹19,967.64 | 14.7% | 5.31% | 6.89% | 72.4 | High-Yield Undervalued |
+| Eastside Arts | East | ₹24,565.38 | 9.5% | 5.02% | 4.17% | 60.8 | High-Yield Undervalued |
+| Riverside Heights | Central-East | ₹28,405.06 | 12.2% | 3.85% | 5.57% | 56.9 | High-Yield Undervalued |
+| Tech Corridor | North | ₹30,947.26 | 6.5% | 3.68% | 2.20% | 40.3 | Overheated / Low Yield |
+| Cedar Ridge | North-West | ₹22,302.43 | 5.5% | 3.69% | 2.85% | 39.8 | High-Yield Core |
+| Harbor View | South-West | ₹32,697.72 | 9.6% | 2.84% | 1.86% | 37.2 | Appreciation / Premium |
+| Downtown Core | Central | ₹40,940.96 | 8.1% | 2.65% | 3.42% | 35.9 | Overheated / Low Yield |
+| Westlake Hills | West | ₹37,662.34 | 4.7% | 2.53% | 3.81% | 29.8 | Overheated / Low Yield |
+| Oakwood Estates | West | ₹25,219.45 | 1.5% | 2.95% | -0.35% | 21.0 | Overheated / Low Yield |
 
 ## Top 10 Undervalued Active Listings (Automated CMA)
-| Listing ID | Neighborhood | Type | List Price | Fair Value | Discount | Equity Upside | Net Cap Rate | Score |
+| Listing ID | Neighborhood | Type | List Price (INR) | Fair Value (INR) | Discount | Equity Upside (INR) | Net Cap Rate | Score |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| MLS-101270 | Southpark Commons | Single Family | $399,000 | $503,746 | 20.8% | $104,746 | 7.35% | 93.0 |
-| MLS-100501 | Eastside Arts | Townhouse | $379,000 | $516,256 | 26.6% | $137,256 | 6.84% | 92.6 |
-| MLS-100371 | Southpark Commons | Single Family | $388,000 | $484,039 | 19.8% | $96,039 | 7.42% | 92.1 |
-| MLS-101173 | Riverside Heights | Single Family | $619,500 | $803,109 | 22.9% | $183,609 | 5.73% | 85.7 |
-| MLS-101206 | Southpark Commons | Single Family | $463,000 | $557,180 | 16.9% | $94,180 | 6.28% | 80.7 |
-| MLS-100961 | Northgate Village | Townhouse | $368,500 | $474,864 | 22.4% | $106,364 | 5.04% | 80.6 |
-| MLS-101295 | Northgate Village | Townhouse | $387,000 | $459,272 | 15.7% | $72,272 | 6.25% | 78.8 |
-| MLS-101262 | Northgate Village | Single Family | $389,000 | $441,380 | 11.9% | $52,380 | 6.98% | 77.9 |
-| MLS-100352 | Southpark Commons | Single Family | $542,000 | $607,534 | 10.8% | $65,534 | 7.07% | 77.0 |
-| MLS-101055 | Southpark Commons | Townhouse | $255,000 | $301,756 | 15.5% | $46,756 | 5.93% | 76.4 |
+| MLS-101270 | Southpark Commons | Single Family | ₹33,900,000 | ₹42,823,166 | 20.8% | ₹8,923,166 | 7.35% | 93.1 |
+| MLS-100501 | Eastside Arts | Townhouse | ₹32,200,000 | ₹43,881,678 | 26.6% | ₹11,681,678 | 6.84% | 92.7 |
+| MLS-100371 | Southpark Commons | Single Family | ₹33,000,000 | ₹41,146,467 | 19.8% | ₹8,146,467 | 7.45% | 92.3 |
+| MLS-101173 | Riverside Heights | Single Family | ₹52,650,000 | ₹68,244,236 | 22.9% | ₹15,594,236 | 5.74% | 85.7 |
+| MLS-101206 | Southpark Commons | Single Family | ₹39,350,000 | ₹47,360,745 | 16.9% | ₹8,010,745 | 6.29% | 80.8 |
+| MLS-100961 | Northgate Village | Townhouse | ₹31,350,000 | ₹40,340,777 | 22.3% | ₹8,990,777 | 5.03% | 80.4 |
+| MLS-101295 | Northgate Village | Townhouse | ₹32,900,000 | ₹39,017,078 | 15.7% | ₹6,117,078 | 6.24% | 78.7 |
+| MLS-101262 | Northgate Village | Single Family | ₹33,050,000 | ₹37,507,646 | 11.9% | ₹4,457,646 | 6.97% | 77.9 |
+| MLS-100352 | Southpark Commons | Single Family | ₹46,100,000 | ₹51,652,856 | 10.8% | ₹5,552,856 | 7.05% | 76.8 |
+| MLS-101055 | Southpark Commons | Townhouse | ₹21,700,000 | ₹25,661,160 | 15.4% | ₹3,961,160 | 5.95% | 76.5 |

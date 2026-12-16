@@ -10,7 +10,7 @@ SELECT
     total_listings,
     sold_count,
     active_count,
-    ROUND(closed_sales_volume / 1000000.0, 2) AS sales_volume_millions,
+    ROUND(closed_sales_volume / 10000000.0, 2) AS sales_volume_crores,
     ROUND(median_sold_ppsf, 2) AS median_sold_ppsf,
     ROUND(avg_active_ppsf, 2) AS avg_active_ppsf,
     ROUND(yoy_ppsf_growth_pct, 2) AS yoy_ppsf_growth_pct,

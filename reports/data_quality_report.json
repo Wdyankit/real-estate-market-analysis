@@ -37,18 +37,18 @@
     "Low PPSF Anomaly": 17
   },
   "ppsf_stats_before_normalization": {
-    "mean": 355.57,
-    "std": 287.94,
-    "skew": 8.344,
-    "min": 38.7,
-    "max": 4080.35
+    "mean": 30224.3,
+    "std": 24481.68,
+    "skew": 8.346,
+    "min": 3292.14,
+    "max": 346966.27
   },
   "ppsf_stats_after_normalization": {
-    "mean": 327.89,
-    "std": 91.8,
+    "mean": 27871.47,
+    "std": 7804.3,
     "skew": 0.762,
-    "min": 59.07,
-    "max": 738.78
+    "min": 5019.75,
+    "max": 62831.68
   },
   "sql_raw_staging_audit": {
     "raw_total_rows": 1350,

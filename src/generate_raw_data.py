@@ -16,10 +16,12 @@ import pandas as pd
 
 from config.settings import (
     NEIGHBORHOODS,
+    PRICE_ROUND_STEP,
     PROPERTY_TYPES,
     RANDOM_SEED,
     RAW_CSV_PATH,
     RAW_RECORD_COUNT,
+    RENT_ROUND_STEP,
 )
 
 STREET_NAMES = [
@@ -45,10 +47,12 @@ def _format_dirty_date(d: date, rng: np.random.Generator) -> str:
 
 def _format_dirty_currency(val: float, rng: np.random.Generator) -> str:
     roll = rng.random()
-    if roll < 0.08:
-        return f"${val:,.0f}"
-    if roll < 0.12:
-        return f" ${val:,.2f} "
+    if roll < 0.06:
+        return f"₹{val:,.0f}"
+    if roll < 0.10:
+        return f"Rs. {val:,.0f}"
+    if roll < 0.14:
+        return f" ₹{val:,.2f} "
     return f"{round(val, 2)}"
 
 
@@ -99,7 +103,7 @@ def _generate_clean_base_records(n_base: int, rng: np.random.Generator) -> list[
         garage_spaces = 0 if prop_type == "Condo" and rng.random() < 0.35 else int(rng.choice([1, 2, 3], p=[0.30, 0.56, 0.14]))
 
         if rng.random() < pt_cfg["hoa_prob"]:
-            hoa_fee = round(float(np.clip(rng.normal(pt_cfg["hoa_mean"], pt_cfg["hoa_mean"] * 0.25), 25, 780)), 0)
+            hoa_fee = round(float(np.clip(rng.normal(pt_cfg["hoa_mean"], pt_cfg["hoa_mean"] * 0.25), 2000, 68000)), 0)
         else:
             hoa_fee = 0.0
 
@@ -132,21 +136,21 @@ def _generate_clean_base_records(n_base: int, rng: np.random.Generator) -> list[
         else:
             list_multiplier = rng.normal(1.015, 0.03)
 
-        list_price = round(fair_market_value * list_multiplier / 500.0) * 500.0
+        list_price = round(fair_market_value * list_multiplier / PRICE_ROUND_STEP) * PRICE_ROUND_STEP
 
         dom = int(np.clip(rng.gamma(shape=3.2, scale=nb_cfg["dom_mean"] / 3.2), 3, 180))
         if status == "Sold":
             close_dt = min(end_date, list_dt + timedelta(days=dom))
             sale_to_list = np.clip(rng.normal(0.985, 0.025), 0.89, 1.07)
-            sale_price = round(list_price * sale_to_list / 500.0) * 500.0
+            sale_price = round(list_price * sale_to_list / PRICE_ROUND_STEP) * PRICE_ROUND_STEP
         else:
             close_dt = None
             sale_price = None
 
         # Estimated monthly market rent tied to fair value + submarket rental yield
         monthly_rent = round(
-            fair_market_value * nb_cfg["rent_yield_factor"] * rng.normal(1.0, 0.05) / 25.0
-        ) * 25.0
+            fair_market_value * nb_cfg["rent_yield_factor"] * rng.normal(1.0, 0.05) / RENT_ROUND_STEP
+        ) * RENT_ROUND_STEP
 
         street_num = int(rng.integers(102, 9850))
         address = f"{street_num} {rng.choice(STREET_NAMES)} {rng.choice(STREET_SUFFIXES)}"

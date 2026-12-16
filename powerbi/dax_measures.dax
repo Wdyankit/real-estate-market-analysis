@@ -27,6 +27,9 @@ CALCULATE(
     fact_listings[listing_status] = "Sold"
 )
 
+Total Closed Sales Volume (Cr) =
+DIVIDE([Total Closed Sales Volume], 10000000, 0)
+
 Median Sale Price =
 CALCULATE(
     MEDIAN(fact_listings[price_normalized]),
@@ -62,7 +65,7 @@ DIVIDE(
 Raw Avg Price per SqFt =
 AVERAGE(fact_listings[price_per_sqft_raw])
 
-Outlier Variance Saved ($) =
+Outlier Variance Saved (INR) =
 [Raw Avg Price per SqFt] - [Weighted Avg Price per SqFt]
 
 Prior Month Median PPSF =

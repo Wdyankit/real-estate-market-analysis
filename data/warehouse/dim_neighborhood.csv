@@ -1,11 +1,11 @@
 neighborhood_id,neighborhood_name,region,submarket_tier
-1,Cedar Ridge,North-West,Value & Yield
+1,Cedar Ridge,North-West,Luxury Core
 2,Downtown Core,Central,Luxury Core
-3,Eastside Arts,East,Value & Yield
+3,Eastside Arts,East,Luxury Core
 4,Harbor View,South-West,Luxury Core
-5,Northgate Village,North-East,Value & Yield
-6,Oakwood Estates,West,Growth Core
-7,Riverside Heights,Central-East,Growth Core
-8,Southpark Commons,South,Value & Yield
-9,Tech Corridor,North,Growth Core
+5,Northgate Village,North-East,Luxury Core
+6,Oakwood Estates,West,Luxury Core
+7,Riverside Heights,Central-East,Luxury Core
+8,Southpark Commons,South,Luxury Core
+9,Tech Corridor,North,Luxury Core
 10,Westlake Hills,West,Luxury Core

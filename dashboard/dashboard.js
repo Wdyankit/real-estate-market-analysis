@@ -31,8 +31,13 @@
   const fmtMoney = (v) =>
     v == null || isNaN(v)
       ? "--"
-      : "$" + Math.round(v).toLocaleString("en-US");
-  const fmtMoneyM = (v) => "$" + (v / 1e6).toFixed(2) + "M";
+      : "₹" + Math.round(v).toLocaleString("en-IN");
+  const fmtMoneyCr = (v) => {
+    if (v == null || isNaN(v)) return "--";
+    if (Math.abs(v) >= 1e7) return "₹" + (v / 1e7).toFixed(2) + " Cr";
+    if (Math.abs(v) >= 1e5) return "₹" + (v / 1e5).toFixed(2) + " L";
+    return fmtMoney(v);
+  };
   const fmtPct = (v) => (v == null || isNaN(v) ? "--" : Number(v).toFixed(2) + "%");
   const median = (arr) => {
     if (!arr.length) return 0;
@@ -172,11 +177,11 @@
       ? avg(validCma.map((c) => c.estimated_gross_yield_pct))
       : avg(listings.map((d) => d.gross_rental_yield_pct));
 
-    document.getElementById("kpi-ppsf").textContent = `$${medPpsf.toFixed(2)}`;
+    document.getElementById("kpi-ppsf").textContent = `₹${Math.round(medPpsf).toLocaleString("en-IN")}`;
     document.getElementById("kpi-ppsf-sub").textContent =
-      `Raw Median: $${rawMedPpsf.toFixed(2)} | ${listings.length} listings`;
+      `Raw Median: ₹${Math.round(rawMedPpsf).toLocaleString("en-IN")} | ${listings.length} listings`;
 
-    document.getElementById("kpi-volume").textContent = fmtMoneyM(totalVol);
+    document.getElementById("kpi-volume").textContent = fmtMoneyCr(totalVol);
     document.getElementById("kpi-volume-sub").textContent = `${sold.length} closed transactions`;
 
     document.getElementById("kpi-dom").textContent = `${avgDom.toFixed(1)} days`;
@@ -190,7 +195,7 @@
     document.getElementById("kpi-caprate").textContent = fmtPct(avgCap);
     document.getElementById("kpi-caprate-sub").textContent = `Gross Yield: ${fmtPct(avgGross)}`;
 
-    document.getElementById("kpi-upside").textContent = fmtMoneyM(upside);
+    document.getElementById("kpi-upside").textContent = fmtMoneyCr(upside);
     document.getElementById("kpi-upside-sub").textContent = "Total active fair-value spread";
   }
 
@@ -219,7 +224,7 @@
       return;
     }
 
-    const W = 720, H = 285, padL = 52, padR = 48, padT = 20, padB = 40;
+    const W = 720, H = 285, padL = 62, padR = 58, padT = 20, padB = 40;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const maxVol = Math.max(...rows.map((r) => r.volume), 1);
@@ -235,8 +240,8 @@
     // Grid lines
     for (let i = 0; i <= 4; i++) {
       const y = padT + (plotH * i) / 4;
-      const volLbl = ((maxVol * (4 - i)) / 4 / 1e6).toFixed(1) + "M";
-      const ppsfLbl = "$" + Math.round(maxPpsf - ((maxPpsf - minPpsf) * i) / 4);
+      const volLbl = ((maxVol * (4 - i)) / 4 / 1e7).toFixed(0) + " Cr";
+      const ppsfLbl = "₹" + Math.round(maxPpsf - ((maxPpsf - minPpsf) * i) / 4).toLocaleString("en-IN");
       svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#23304c" stroke-dasharray="3 3" />`;
       svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${volLbl}</text>`;
       svg += `<text x="${W - padR + 8}" y="${y + 4}" text-anchor="start" fill="#38bdf8" font-size="10">${ppsfLbl}</text>`;
@@ -265,7 +270,7 @@
     container.querySelectorAll(".trend-bar, .trend-pt").forEach((el) => {
       el.addEventListener("mousemove", (evt) => {
         const r = rows[Number(el.dataset.idx)];
-        showTooltip(evt, `<strong>${r.month}</strong><br/>Sales Vol: ${fmtMoneyM(r.volume)} (${r.sold} sold)<br/>Avg $/SqFt: $${r.avgPpsf.toFixed(2)}`);
+        showTooltip(evt, `<strong>${r.month}</strong><br/>Sales Vol: ${fmtMoneyCr(r.volume)} (${r.sold} sold)<br/>Avg ₹/SqFt: ₹${Math.round(r.avgPpsf).toLocaleString("en-IN")}`);
       });
       el.addEventListener("mouseleave", hideTooltip);
     });
@@ -289,7 +294,7 @@
       return;
     }
 
-    const W = 500, rowH = 27, padL = 128, padR = 56, padT = 8;
+    const W = 500, rowH = 27, padL = 128, padR = 68, padT = 8;
     const H = padT + rows.length * rowH + 10;
     const maxVal = Math.max(...rows.map((r) => r.med), 1);
     const barMaxW = W - padL - padR;
@@ -303,7 +308,7 @@
       svg += `<g class="nb-bar-row" data-nb="${r.name}" style="cursor:pointer">`;
       svg += `<text x="${padL - 8}" y="${y + 15}" text-anchor="end" fill="${isSelected ? "#10b981" : "#cbd5e1"}" font-size="11">${r.name}</text>`;
       svg += `<rect x="${padL}" y="${y + 4}" width="${bw}" height="16" rx="4" fill="${fill}" opacity="${isSelected ? 1 : 0.8}" />`;
-      svg += `<text x="${padL + bw + 6}" y="${y + 15}" fill="#f1f5f9" font-size="11">$${r.med.toFixed(0)}</text>`;
+      svg += `<text x="${padL + bw + 6}" y="${y + 15}" fill="#f1f5f9" font-size="11">₹${Math.round(r.med).toLocaleString("en-IN")}</text>`;
       svg += "</g>";
     });
     svg += "</svg>";
@@ -318,7 +323,7 @@
         render();
       });
       g.addEventListener("mousemove", (evt) => {
-        showTooltip(evt, `<strong>${nb}</strong><br/>Median $/SqFt: $${row.med.toFixed(2)}<br/>Listings: ${row.count} (click to filter)`);
+        showTooltip(evt, `<strong>${nb}</strong><br/>Median ₹/SqFt: ₹${Math.round(row.med).toLocaleString("en-IN")}<br/>Listings: ${row.count} (click to filter)`);
       });
       g.addEventListener("mouseleave", hideTooltip);
     });
@@ -355,7 +360,7 @@
           <div class="progress-fill" style="width:${r.share.toFixed(1)}%"></div>
         </div>
         <div class="breakdown-meta">
-          <span>Median $/SqFt: $${r.medPpsf.toFixed(2)}</span>
+          <span>Median ₹/SqFt: ₹${Math.round(r.medPpsf).toLocaleString("en-IN")}</span>
           <span>Avg Net Cap Rate: ${r.avgCap.toFixed(2)}%</span>
         </div>
       </div>`
@@ -458,7 +463,7 @@
       b.addEventListener("mousemove", (evt) => {
         showTooltip(
           evt,
-          `<strong>${s.neighborhood_name}</strong> (${s.market_quadrant})<br/>Net Cap Rate: ${s.avg_net_cap_rate_pct}%<br/>Avg CMA Disc: ${s.avg_cma_discount_pct}%<br/>Sales Vol: ${fmtMoneyM(s.closed_sales_volume)}`
+          `<strong>${s.neighborhood_name}</strong> (${s.market_quadrant})<br/>Net Cap Rate: ${s.avg_net_cap_rate_pct}%<br/>Avg CMA Disc: ${s.avg_cma_discount_pct}%<br/>Sales Vol: ${fmtMoneyCr(s.closed_sales_volume)}`
         );
       });
       b.addEventListener("mouseleave", hideTooltip);
@@ -478,7 +483,7 @@
         const sel = state.neighborhood === s.neighborhood_name ? "selected-row" : "";
         return `<tr class="${sel}" data-nb="${s.neighborhood_name}">
           <td><strong>${s.neighborhood_name}</strong></td>
-          <td>$${s.median_sold_ppsf.toFixed(0)}</td>
+          <td>₹${Math.round(s.median_sold_ppsf).toLocaleString("en-IN")}</td>
           <td>${s.yoy_ppsf_growth_pct.toFixed(1)}%</td>
           <td>${s.avg_net_cap_rate_pct.toFixed(2)}%</td>
           <td>${s.avg_cma_discount_pct.toFixed(1)}%</td>
@@ -557,7 +562,7 @@
       <div class="comp-item">
         <div class="comp-item-top">
           <span>${cp.comp_id} · ${cp.address}</span>
-          <span class="accent-sky">$${cp.ppsf.toFixed(2)}/sqft</span>
+          <span class="accent-sky">₹${Math.round(cp.ppsf).toLocaleString("en-IN")}/sqft</span>
         </div>
         <div class="breakdown-meta">
           <span>Sold ${cp.close_date} · ${cp.bedrooms}bd · ${cp.sqft.toLocaleString()} sqft</span>

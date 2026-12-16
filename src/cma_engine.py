@@ -492,18 +492,18 @@ def _write_cma_summary_markdown(
         "## Hedonic Statistical Model Performance (5-Fold CV)",
         f"- **Training Sample (Clean Sold Comps):** {model_summary['hedonic_training_sold_records']:,} records",
         "",
-        "| Modeling Dataset | R² | RMSE ($) | MAE ($) | MAPE (%) |",
+        "| Modeling Dataset | R² | RMSE (INR) | MAE (INR) | MAPE (%) |",
         "|---|---:|---:|---:|---:|",
-        f"| Raw Sold Data (With Outliers) | {raw_m['r2']} | ${raw_m['rmse']:,.0f} | ${raw_m['mae']:,.0f} | {raw_m['mape_pct']}% |",
-        f"| Normalized Clean Sold Data | {clean_m['r2']} | ${clean_m['rmse']:,.0f} | ${clean_m['mae']:,.0f} | {clean_m['mape_pct']}% |",
+        f"| Raw Sold Data (With Outliers) | {raw_m['r2']} | ₹{raw_m['rmse']:,.0f} | ₹{raw_m['mae']:,.0f} | {raw_m['mape_pct']}% |",
+        f"| Normalized Clean Sold Data | {clean_m['r2']} | ₹{clean_m['rmse']:,.0f} | ₹{clean_m['mae']:,.0f} | {clean_m['mape_pct']}% |",
         "",
         "## Submarket Yield & Undervaluation Leaderboard",
-        "| Neighborhood | Region | Median Sold $/SqFt | YoY Growth | Avg Net Cap Rate | Avg CMA Discount | Yield Score | Quadrant |",
+        "| Neighborhood | Region | Median Sold ₹/SqFt | YoY Growth | Avg Net Cap Rate | Avg CMA Discount | Yield Score | Quadrant |",
         "|---|---|---:|---:|---:|---:|---:|---|",
     ]
     for _, r in submarket_df.iterrows():
         lines.append(
-            f"| {r['neighborhood_name']} | {r['region']} | ${r['median_sold_ppsf']:.2f} | "
+            f"| {r['neighborhood_name']} | {r['region']} | ₹{r['median_sold_ppsf']:,.2f} | "
             f"{r['yoy_ppsf_growth_pct']:.1f}% | {r['avg_net_cap_rate_pct']:.2f}% | "
             f"{r['avg_cma_discount_pct']:.2f}% | {r['submarket_yield_score']:.1f} | {r['market_quadrant']} |"
         )
@@ -512,15 +512,15 @@ def _write_cma_summary_markdown(
         [
             "",
             "## Top 10 Undervalued Active Listings (Automated CMA)",
-            "| Listing ID | Neighborhood | Type | List Price | Fair Value | Discount | Equity Upside | Net Cap Rate | Score |",
+            "| Listing ID | Neighborhood | Type | List Price (INR) | Fair Value (INR) | Discount | Equity Upside (INR) | Net Cap Rate | Score |",
             "|---|---|---|---:|---:|---:|---:|---:|---:|",
         ]
     )
     for _, r in cma_df.head(10).iterrows():
         lines.append(
             f"| {r['listing_id']} | {r['neighborhood_name']} | {r['property_type_name']} | "
-            f"${r['list_price']:,.0f} | ${r['blended_fair_value']:,.0f} | {r['blended_discount_pct']:.1f}% | "
-            f"${r['potential_equity_upside']:,.0f} | {r['estimated_net_cap_rate_pct']:.2f}% | {r['opportunity_score']:.1f} |"
+            f"₹{r['list_price']:,.0f} | ₹{r['blended_fair_value']:,.0f} | {r['blended_discount_pct']:.1f}% | "
+            f"₹{r['potential_equity_upside']:,.0f} | {r['estimated_net_cap_rate_pct']:.2f}% | {r['opportunity_score']:.1f} |"
         )
     path.write_text("\n".join(lines), encoding="utf-8")
 

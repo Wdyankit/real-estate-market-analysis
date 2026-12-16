@@ -18,7 +18,7 @@ fact_listings (1) ─────────> (0..1) fact_cma_opportunities [li
 
 ## 2. Import Theme & Measures
 
-1. In Power BI Desktop: **View -> Themes -> Browse for themes** -> select `powerbi/real_estate_theme.json`.
+1. In Power BI Desktop: **View -> Themes -> Browse for themes** -> select `powerbi/real_estate_theme.json`, and format currency measures/columns as **₹ English (India)** (`₹ #,##,##0`).
 2. Create a dedicated `_Measures` table (`Enter Data` -> blank table named `_Measures`), then paste measures from `powerbi/dax_measures.dax`.
 
 ## 3. Recommended 3-Page Interactive Layout
@@ -44,7 +44,7 @@ fact_listings (1) ─────────> (0..1) fact_cma_opportunities [li
   - Size: `Total Closed Sales Volume`
   - Legend: `agg_submarket_trends[market_quadrant]`
   - Add Analytics **Constant Lines** at median Cap Rate and median CMA Discount to reveal the top-right **High-Yield Undervalued** quadrant.
-- **Visual 2 (Right 35%):** *Matrix / Ranked Table* — `neighborhood_name`, `Median Sold $/SqFt`, `YoY Growth %`, `Avg Net Cap Rate %`, `Avg CMA Discount %`, `Submarket Yield Score` (conditional data bars).
+- **Visual 2 (Right 35%):** *Matrix / Ranked Table* — `neighborhood_name`, `Median Sold ₹/SqFt`, `YoY Growth %`, `Avg Net Cap Rate %`, `Avg CMA Discount %`, `Submarket Yield Score` (conditional data bars).
 
 ### Page 3: Automated CMA Deal Finder & Comps Inspector
 - **Slicers:** `deal_tier` (`Strong Buy (Undervalued)`, `Value Opportunity`), `neighborhood_name`, `property_type_name`, `Opportunity Score` slider (`>= 60`).

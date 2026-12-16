@@ -37,11 +37,19 @@ EXPENSE_RATIO_DEFAULT = 0.32  # Property tax, insurance, maintenance, management
 VACANCY_RATE = 0.05
 ANNUAL_PROPERTY_TAX_RATE = 0.0145
 
-# Neighborhood baselines for synthetic market simulation (Austin-style metro submarkets)
+# Currency & INR Market Scale Configuration
+CURRENCY_CODE = "INR"
+CURRENCY_SYMBOL = "₹"
+USD_TO_INR_RATE = 85.0
+MIN_VALID_PPSF = 3400.0
+PRICE_ROUND_STEP = 50000.0
+RENT_ROUND_STEP = 1000.0
+
+# Neighborhood baselines for synthetic market simulation (INR / SqFt metro submarkets)
 NEIGHBORHOODS = {
     "Downtown Core": {
         "region": "Central",
-        "base_ppsf": 465.0,
+        "base_ppsf": 39525.0,
         "rent_yield_factor": 0.0046,
         "appreciation_yoy": 0.045,
         "undervalued_bias": 0.02,  # Slightly overpriced / core prime
@@ -49,7 +57,7 @@ NEIGHBORHOODS = {
     },
     "Westlake Hills": {
         "region": "West",
-        "base_ppsf": 430.0,
+        "base_ppsf": 36550.0,
         "rent_yield_factor": 0.0044,
         "appreciation_yoy": 0.052,
         "undervalued_bias": 0.01,
@@ -57,7 +65,7 @@ NEIGHBORHOODS = {
     },
     "Harbor View": {
         "region": "South-West",
-        "base_ppsf": 385.0,
+        "base_ppsf": 32725.0,
         "rent_yield_factor": 0.0049,
         "appreciation_yoy": 0.048,
         "undervalued_bias": -0.01,
@@ -65,7 +73,7 @@ NEIGHBORHOODS = {
     },
     "Tech Corridor": {
         "region": "North",
-        "base_ppsf": 340.0,
+        "base_ppsf": 28900.0,
         "rent_yield_factor": 0.0056,
         "appreciation_yoy": 0.068,
         "undervalued_bias": -0.04,
@@ -73,7 +81,7 @@ NEIGHBORHOODS = {
     },
     "Riverside Heights": {
         "region": "Central-East",
-        "base_ppsf": 315.0,
+        "base_ppsf": 26775.0,
         "rent_yield_factor": 0.0058,
         "appreciation_yoy": 0.062,
         "undervalued_bias": -0.05,
@@ -81,7 +89,7 @@ NEIGHBORHOODS = {
     },
     "Oakwood Estates": {
         "region": "West",
-        "base_ppsf": 295.0,
+        "base_ppsf": 25075.0,
         "rent_yield_factor": 0.0053,
         "appreciation_yoy": 0.041,
         "undervalued_bias": 0.00,
@@ -89,7 +97,7 @@ NEIGHBORHOODS = {
     },
     "Eastside Arts": {
         "region": "East",
-        "base_ppsf": 275.0,
+        "base_ppsf": 23375.0,
         "rent_yield_factor": 0.0067,
         "appreciation_yoy": 0.084,
         "undervalued_bias": -0.11,  # High-upside undervalued emerging submarket
@@ -97,7 +105,7 @@ NEIGHBORHOODS = {
     },
     "Cedar Ridge": {
         "region": "North-West",
-        "base_ppsf": 255.0,
+        "base_ppsf": 21675.0,
         "rent_yield_factor": 0.0060,
         "appreciation_yoy": 0.055,
         "undervalued_bias": -0.03,
@@ -105,7 +113,7 @@ NEIGHBORHOODS = {
     },
     "Northgate Village": {
         "region": "North-East",
-        "base_ppsf": 225.0,
+        "base_ppsf": 19125.0,
         "rent_yield_factor": 0.0071,
         "appreciation_yoy": 0.076,
         "undervalued_bias": -0.12,  # Strong cash-flow & undervaluation pocket
@@ -113,7 +121,7 @@ NEIGHBORHOODS = {
     },
     "Southpark Commons": {
         "region": "South",
-        "base_ppsf": 210.0,
+        "base_ppsf": 17850.0,
         "rent_yield_factor": 0.0074,
         "appreciation_yoy": 0.072,
         "undervalued_bias": -0.13,  # Highest rental yield undervalued submarket
@@ -128,7 +136,7 @@ PROPERTY_TYPES = {
         "beds_range": (2, 5),
         "ppsf_mult": 1.00,
         "hoa_prob": 0.38,
-        "hoa_mean": 65,
+        "hoa_mean": 5500,
     },
     "Townhouse": {
         "sqft_mean": 1680,
@@ -136,7 +144,7 @@ PROPERTY_TYPES = {
         "beds_range": (2, 4),
         "ppsf_mult": 0.94,
         "hoa_prob": 0.82,
-        "hoa_mean": 185,
+        "hoa_mean": 15700,
     },
     "Condo": {
         "sqft_mean": 1120,
@@ -144,7 +152,7 @@ PROPERTY_TYPES = {
         "beds_range": (1, 3),
         "ppsf_mult": 1.07,
         "hoa_prob": 0.98,
-        "hoa_mean": 360,
+        "hoa_mean": 30600,
     },
     "Multi-Family": {
         "sqft_mean": 2850,
@@ -152,6 +160,6 @@ PROPERTY_TYPES = {
         "beds_range": (4, 8),
         "ppsf_mult": 0.89,
         "hoa_prob": 0.12,
-        "hoa_mean": 90,
+        "hoa_mean": 7650,
     },
 }

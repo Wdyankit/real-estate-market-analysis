@@ -19,13 +19,17 @@ import pandas as pd
 
 from config.settings import (
     ANNUAL_PROPERTY_TAX_RATE,
+    CURRENCY_SYMBOL,
     DB_PATH,
     EXPENSE_RATIO_DEFAULT,
     IQR_MULTIPLIER,
+    MIN_VALID_PPSF,
     MODIFIED_Z_THRESHOLD,
     NEIGHBORHOODS,
+    PRICE_ROUND_STEP,
     PROCESSED_DATA_DIR,
     RAW_CSV_PATH,
+    RENT_ROUND_STEP,
     REPORTS_DIR,
     SQL_DIR,
     VACANCY_RATE,
@@ -84,7 +88,9 @@ def _parse_numeric(series: pd.Series) -> pd.Series:
     cleaned = series.astype(str).str.strip()
     cleaned = cleaned.where(~cleaned.str.upper().isin(MISSING_TOKENS), np.nan)
     cleaned = (
-        cleaned.str.replace("$", "", regex=False)
+        cleaned.str.replace("₹", "", regex=False)
+        .str.replace("$", "", regex=False)
+        .str.replace(r"(?i)\b(?:inr|rs)\.?", "", regex=True)
         .str.replace(",", "", regex=False)
         .str.replace(r"(?i)\bsq\s*ft\b|\bsqft\b", "", regex=True)
         .str.strip()
@@ -317,7 +323,8 @@ def clean_and_preprocess(df_raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, 
     grp_rent_ppsf = grp_rent_ppsf.fillna(df["_rent_ppsf"].median())
     rent_missing_mask = df["estimated_monthly_rent"].isna() | (df["estimated_monthly_rent"] <= 0)
     df.loc[rent_missing_mask, "estimated_monthly_rent"] = (
-        (df.loc[rent_missing_mask, "sqft"] * grp_rent_ppsf[rent_missing_mask] / 25.0).round(0) * 25.0
+        (df.loc[rent_missing_mask, "sqft"] * grp_rent_ppsf[rent_missing_mask] / RENT_ROUND_STEP).round(0)
+        * RENT_ROUND_STEP
     )
     df = df.drop(columns=["_rent_ppsf"])
 
@@ -329,7 +336,7 @@ def clean_and_preprocess(df_raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, 
     )
     missing_sale_price = sold_mask & (df["sale_price"].isna() | (df["sale_price"] <= 0))
     df.loc[missing_sale_price, "sale_price"] = (
-        (df.loc[missing_sale_price, "list_price"] * 0.985 / 500.0).round(0) * 500.0
+        (df.loc[missing_sale_price, "list_price"] * 0.985 / PRICE_ROUND_STEP).round(0) * PRICE_ROUND_STEP
     )
     df.loc[~sold_mask, "close_date"] = pd.NaT
     df.loc[~sold_mask, "sale_price"] = np.nan
@@ -367,7 +374,7 @@ def clean_and_preprocess(df_raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, 
         q1 = float(vals.quantile(0.25))
         q3 = float(vals.quantile(0.75))
         iqr = max(q3 - q1, 1.0)
-        iqr_low = max(40.0, q1 - IQR_MULTIPLIER * iqr)
+        iqr_low = max(MIN_VALID_PPSF, q1 - IQR_MULTIPLIER * iqr)
         iqr_high = q3 + IQR_MULTIPLIER * iqr
 
         med = float(vals.median())
@@ -376,7 +383,7 @@ def clean_and_preprocess(df_raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, 
             mad = max(float(vals.std()) * 0.6745, 1.0)
 
         mod_z = 0.6745 * (vals - med) / mad
-        z_low = max(40.0, med - (MODIFIED_Z_THRESHOLD * mad / 0.6745))
+        z_low = max(MIN_VALID_PPSF, med - (MODIFIED_Z_THRESHOLD * mad / 0.6745))
         z_high = med + (MODIFIED_Z_THRESHOLD * mad / 0.6745)
 
         # Combine fences: preserve normal interior, winsorize statistical outliers
@@ -629,11 +636,11 @@ def _write_quality_markdown(audit: dict[str, Any], path: Path) -> None:
             "",
             "| Metric | Raw (Before) | Normalized (After) |",
             "|---|---:|---:|",
-            f"| Mean ($/sqft) | ${before['mean']:.2f} | ${after['mean']:.2f} |",
-            f"| Std Dev ($/sqft) | ${before['std']:.2f} | ${after['std']:.2f} |",
+            f"| Mean ({CURRENCY_SYMBOL}/sqft) | {CURRENCY_SYMBOL}{before['mean']:,.2f} | {CURRENCY_SYMBOL}{after['mean']:,.2f} |",
+            f"| Std Dev ({CURRENCY_SYMBOL}/sqft) | {CURRENCY_SYMBOL}{before['std']:,.2f} | {CURRENCY_SYMBOL}{after['std']:,.2f} |",
             f"| Skewness | {before['skew']:.3f} | {after['skew']:.3f} |",
-            f"| Min ($/sqft) | ${before['min']:.2f} | ${after['min']:.2f} |",
-            f"| Max ($/sqft) | ${before['max']:.2f} | ${after['max']:.2f} |",
+            f"| Min ({CURRENCY_SYMBOL}/sqft) | {CURRENCY_SYMBOL}{before['min']:,.2f} | {CURRENCY_SYMBOL}{after['min']:,.2f} |",
+            f"| Max ({CURRENCY_SYMBOL}/sqft) | {CURRENCY_SYMBOL}{before['max']:,.2f} | {CURRENCY_SYMBOL}{after['max']:,.2f} |",
             "",
         ]
     )
