@@ -1,0 +1,171 @@
+-- ============================================================================
+-- dax_measures.dax
+-- Production DAX Measures for Real Estate Market Analysis & CMA Dashboard
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 1. Core Market & Volume KPIs
+-- ----------------------------------------------------------------------------
+Total Listings =
+COUNTROWS(fact_listings)
+
+Closed Sales Count =
+CALCULATE(
+    COUNTROWS(fact_listings),
+    fact_listings[listing_status] = "Sold"
+)
+
+Active Inventory Count =
+CALCULATE(
+    COUNTROWS(fact_listings),
+    fact_listings[listing_status] = "Active"
+)
+
+Total Closed Sales Volume =
+CALCULATE(
+    SUM(fact_listings[price_normalized]),
+    fact_listings[listing_status] = "Sold"
+)
+
+Median Sale Price =
+CALCULATE(
+    MEDIAN(fact_listings[price_normalized]),
+    fact_listings[listing_status] = "Sold",
+    fact_listings[is_outlier] = 0
+)
+
+Avg Days on Market =
+AVERAGE(fact_listings[days_on_market])
+
+Avg Sale to List Ratio =
+CALCULATE(
+    AVERAGE(fact_listings[sale_to_list_ratio]),
+    fact_listings[listing_status] = "Sold"
+)
+
+-- ----------------------------------------------------------------------------
+-- 2. Price-per-Square-Foot & Time-Intelligence Trends
+-- ----------------------------------------------------------------------------
+Median Price per SqFt =
+CALCULATE(
+    MEDIAN(fact_listings[price_per_sqft_normalized]),
+    fact_listings[is_outlier] = 0
+)
+
+Weighted Avg Price per SqFt =
+DIVIDE(
+    SUM(fact_listings[price_normalized]),
+    SUM(fact_listings[sqft]),
+    0
+)
+
+Raw Avg Price per SqFt =
+AVERAGE(fact_listings[price_per_sqft_raw])
+
+Outlier Variance Saved ($) =
+[Raw Avg Price per SqFt] - [Weighted Avg Price per SqFt]
+
+Prior Month Median PPSF =
+CALCULATE(
+    [Median Price per SqFt],
+    DATEADD(dim_date[full_date], -1, MONTH)
+)
+
+MoM PPSF Growth % =
+VAR CurrentPPSF = [Median Price per SqFt]
+VAR PriorPPSF = [Prior Month Median PPSF]
+RETURN
+    DIVIDE(CurrentPPSF - PriorPPSF, PriorPPSF, BLANK())
+
+Prior Year Median PPSF =
+CALCULATE(
+    [Median Price per SqFt],
+    SAMEPERIODLASTYEAR(dim_date[full_date])
+)
+
+YoY PPSF Growth % =
+VAR CurrentPPSF = [Median Price per SqFt]
+VAR PriorYrPPSF = [Prior Year Median PPSF]
+RETURN
+    DIVIDE(CurrentPPSF - PriorYrPPSF, PriorYrPPSF, BLANK())
+
+Rolling 3M Sales Volume =
+CALCULATE(
+    [Total Closed Sales Volume],
+    DATESINPERIOD(dim_date[full_date], MAX(dim_date[full_date]), -3, MONTH)
+)
+
+YTD Sales Volume =
+TOTALYTD([Total Closed Sales Volume], dim_date[full_date])
+
+-- ----------------------------------------------------------------------------
+-- 3. Automated CMA & Investment Yield KPIs
+-- ----------------------------------------------------------------------------
+Evaluated Active Opportunities =
+CALCULATE(
+    COUNTROWS(fact_cma_opportunities),
+    fact_cma_opportunities[deal_tier] <> "Anomaly (Verify Price)"
+)
+
+Strong Buy Deals =
+CALCULATE(
+    COUNTROWS(fact_cma_opportunities),
+    fact_cma_opportunities[deal_tier] = "Strong Buy (Undervalued)"
+)
+
+Undervalued Opportunities =
+CALCULATE(
+    COUNTROWS(fact_cma_opportunities),
+    fact_cma_opportunities[blended_discount_pct] >= 5,
+    fact_cma_opportunities[deal_tier] <> "Anomaly (Verify Price)"
+)
+
+Undervalued Share % =
+DIVIDE([Undervalued Opportunities], [Evaluated Active Opportunities], 0)
+
+Total Potential Equity Upside =
+CALCULATE(
+    SUM(fact_cma_opportunities[potential_equity_upside]),
+    fact_cma_opportunities[potential_equity_upside] > 0,
+    fact_cma_opportunities[deal_tier] <> "Anomaly (Verify Price)"
+)
+
+Avg CMA Discount % =
+CALCULATE(
+    AVERAGE(fact_cma_opportunities[blended_discount_pct]),
+    fact_cma_opportunities[deal_tier] <> "Anomaly (Verify Price)"
+)
+
+Avg Est Gross Yield % =
+CALCULATE(
+    AVERAGE(fact_cma_opportunities[estimated_gross_yield_pct]),
+    fact_cma_opportunities[deal_tier] <> "Anomaly (Verify Price)"
+)
+
+Avg Est Net Cap Rate % =
+CALCULATE(
+    AVERAGE(fact_cma_opportunities[estimated_net_cap_rate_pct]),
+    fact_cma_opportunities[deal_tier] <> "Anomaly (Verify Price)"
+)
+
+Avg Price to Rent Ratio =
+CALCULATE(
+    AVERAGE(fact_cma_opportunities[price_to_rent_ratio]),
+    fact_cma_opportunities[deal_tier] <> "Anomaly (Verify Price)"
+)
+
+Submarket Yield Score =
+AVERAGE(agg_submarket_trends[submarket_yield_score])
+
+-- ----------------------------------------------------------------------------
+-- 4. Dynamic Formatting Helpers
+-- ----------------------------------------------------------------------------
+Deal Tier Color =
+SWITCH(
+    SELECTEDVALUE(fact_cma_opportunities[deal_tier]),
+    "Strong Buy (Undervalued)", "#10B981",
+    "Value Opportunity", "#0EA5E9",
+    "Fair Market", "#94A3B8",
+    "Overpriced", "#EF4444",
+    "#F59E0B"
+)

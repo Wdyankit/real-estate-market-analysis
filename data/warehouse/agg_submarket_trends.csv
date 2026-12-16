@@ -1,0 +1,11 @@
+neighborhood_id,neighborhood_name,region,total_listings,sold_count,active_count,closed_sales_volume,median_sold_price,median_sold_ppsf,avg_active_ppsf,avg_days_on_market,avg_sale_to_list_ratio,yoy_ppsf_growth_pct,avg_gross_yield_pct,avg_net_cap_rate_pct,avg_cma_discount_pct,undervalued_active_count,submarket_yield_score,market_quadrant
+8,Southpark Commons,South,123,89,17,35339135.77,391501.1,215.6,207.99,32.5,0.9839,14.64,9.98,5.92,7.33,11,78.7,High-Yield Undervalued
+5,Northgate Village,North-East,144,107,20,48080488.74,440495.32,235.2,226.81,31.0,0.9814,14.89,9.48,5.31,7.1,10,72.7,High-Yield Undervalued
+3,Eastside Arts,East,157,118,23,62443991.83,531243.77,289.02,283.63,25.5,0.9866,9.47,8.82,5.02,4.17,10,60.8,High-Yield Undervalued
+7,Riverside Heights,Central-East,131,106,13,67504010.63,630504.03,334.35,325.45,35.9,0.987,12.18,7.54,3.84,5.59,6,56.9,High-Yield Undervalued
+9,Tech Corridor,North,153,121,22,82739022.1,665991.71,364.1,361.01,30.9,0.9863,6.56,6.98,3.68,2.21,7,40.4,Overheated / Low Yield
+1,Cedar Ridge,North-West,149,117,16,58602484.8,500000.6,262.43,264.17,38.6,0.9876,5.38,7.32,3.69,2.86,9,39.7,High-Yield Core
+4,Harbor View,South-West,122,91,25,67100063.67,725002.32,384.81,397.39,39.3,0.9797,9.69,5.98,2.84,1.88,8,37.5,Appreciation / Premium
+2,Downtown Core,Central,118,95,15,87696918.55,909000.46,481.73,483.55,46.9,0.9838,8.17,5.68,2.65,3.41,6,35.9,Overheated / Low Yield
+10,Westlake Hills,West,88,67,16,54715902.16,813494.88,443.13,434.7,47.0,0.9884,4.72,5.37,2.53,3.81,5,29.8,Overheated / Low Yield
+6,Oakwood Estates,West,117,91,12,50833951.34,555997.31,296.76,302.58,43.0,0.9867,1.51,6.26,2.95,-0.34,1,21.0,Overheated / Low Yield

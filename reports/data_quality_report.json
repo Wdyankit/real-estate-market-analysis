@@ -1,0 +1,63 @@
+{
+  "raw_records_extracted": 1350,
+  "duplicates_removed": 45,
+  "invalid_price_or_core_dropped": 3,
+  "physical_anomalies_repaired": 7,
+  "missing_values_before_imputation": {
+    "bedrooms": 51,
+    "bathrooms": 61,
+    "sqft": 69,
+    "lot_size_sqft": 99,
+    "year_built": 75,
+    "condition_score": 85,
+    "garage_spaces": 64,
+    "hoa_fee": 117,
+    "days_on_market": 46,
+    "estimated_monthly_rent": 81
+  },
+  "missing_values_after_imputation": {
+    "bedrooms": 0,
+    "bathrooms": 0,
+    "sqft": 0,
+    "lot_size_sqft": 0,
+    "year_built": 0,
+    "condition_score": 0,
+    "garage_spaces": 0,
+    "hoa_fee": 0,
+    "days_on_market": 0,
+    "estimated_monthly_rent": 0
+  },
+  "total_missing_fields_resolved": 748,
+  "rows_with_imputations": 583,
+  "clean_records_loaded": 1302,
+  "outliers_detected_and_normalized": 58,
+  "outlier_breakdown": {
+    "Normal": 1244,
+    "High PPSF Anomaly": 41,
+    "Low PPSF Anomaly": 17
+  },
+  "ppsf_stats_before_normalization": {
+    "mean": 355.57,
+    "std": 287.94,
+    "skew": 8.344,
+    "min": 38.7,
+    "max": 4080.35
+  },
+  "ppsf_stats_after_normalization": {
+    "mean": 327.89,
+    "std": 91.8,
+    "skew": 0.762,
+    "min": 59.07,
+    "max": 738.78
+  },
+  "sql_raw_staging_audit": {
+    "raw_total_rows": 1350,
+    "distinct_listing_ids": 1305,
+    "duplicate_listing_rows": 45,
+    "missing_sqft_rows": 69,
+    "missing_bedrooms_rows": 52,
+    "missing_bathrooms_rows": 62,
+    "missing_year_built_rows": 77,
+    "missing_rent_rows": 86
+  }
+}

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real Estate Market Analysis &amp; Automated CMA Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-badge">RE</div>
+        <div>
+          <h1>Real Estate Market Analysis &amp; Automated CMA</h1>
+          <p class="subtitle">Python (Pandas) · SQLite Star Schema · Ridge Hedonic Valuation · Power BI Companion</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="pill pill-info" id="meta-records">Loading...</span>
+        <span class="pill pill-success" id="meta-r2">Model R²: --</span>
+      </div>
+    </header>
+
+    <!-- Persistent Slicer Bar -->
+    <section class="slicer-bar" aria-label="Dashboard Filters">
+      <div class="slicer-group">
+        <label for="filter-neighborhood">Neighborhood</label>
+        <select id="filter-neighborhood">
+          <option value="ALL">All Neighborhoods (10)</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="filter-type">Property Type</label>
+        <select id="filter-type">
+          <option value="ALL">All Property Types</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="filter-status">Listing Status</label>
+        <select id="filter-status">
+          <option value="ALL">All Statuses</option>
+          <option value="Sold">Sold</option>
+          <option value="Active">Active</option>
+          <option value="Pending">Pending</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="filter-year">Year</label>
+        <select id="filter-year">
+          <option value="ALL">All Years (2024–2026)</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+        </select>
+      </div>
+      <label class="toggle-chip" for="toggle-exclude-outliers">
+        <input type="checkbox" id="toggle-exclude-outliers" checked />
+        <span>Normalize Outliers</span>
+      </label>
+      <label class="toggle-chip" for="toggle-undervalued">
+        <input type="checkbox" id="toggle-undervalued" />
+        <span>Undervalued Only (&ge;5% Disc)</span>
+      </label>
+      <button id="btn-reset-filters" class="btn-reset" type="button">Reset Filters</button>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">
+        1. Market Overview &amp; Trends
+      </button>
+      <button class="tab-btn" data-tab="submarkets" role="tab" aria-selected="false">
+        2. Undervalued Submarkets &amp; Yield
+      </button>
+      <button class="tab-btn" data-tab="cma" role="tab" aria-selected="false">
+        3. Automated CMA Deal Finder
+      </button>
+    </nav>
+
+    <!-- Executive KPI Strip -->
+    <section class="kpi-grid" aria-label="Key Performance Indicators">
+      <article class="kpi-card">
+        <span class="kpi-label">Median Price / SqFt</span>
+        <strong class="kpi-value" id="kpi-ppsf">--</strong>
+        <span class="kpi-sub" id="kpi-ppsf-sub">--</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Closed Sales Volume</span>
+        <strong class="kpi-value" id="kpi-volume">--</strong>
+        <span class="kpi-sub" id="kpi-volume-sub">--</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Avg Days on Market</span>
+        <strong class="kpi-value" id="kpi-dom">--</strong>
+        <span class="kpi-sub" id="kpi-dom-sub">--</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Undervalued Active Deals</span>
+        <strong class="kpi-value accent-green" id="kpi-deals">--</strong>
+        <span class="kpi-sub" id="kpi-deals-sub">--</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Avg Net Cap Rate</span>
+        <strong class="kpi-value accent-sky" id="kpi-caprate">--</strong>
+        <span class="kpi-sub" id="kpi-caprate-sub">--</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Identified Equity Upside</span>
+        <strong class="kpi-value accent-amber" id="kpi-upside">--</strong>
+        <span class="kpi-sub" id="kpi-upside-sub">--</span>
+      </article>
+    </section>
+
+    <!-- TAB 1: Market Overview & Trends -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="grid-two-wide">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Monthly Price-per-SqFt &amp; Closed Sales Volume</h2>
+              <p class="card-desc">Bars show normalized monthly sales volume ($M); cyan line tracks Price/SqFt.</p>
+            </div>
+            <span class="badge">Time Series</span>
+          </div>
+          <div id="chart-monthly-trends" class="chart-container"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Neighborhood Price / SqFt Ranking</h2>
+              <p class="card-desc">Click any bar to cross-filter the dashboard by submarket.</p>
+            </div>
+            <span class="badge">Click to Filter</span>
+          </div>
+          <div id="chart-neighborhood-ppsf" class="chart-container"></div>
+        </article>
+      </div>
+
+      <div class="grid-two-equal">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Property Type Mix &amp; Valuation Benchmarks</h2>
+              <p class="card-desc">Volume share, median $/SqFt, and net rental cap rate by property type.</p>
+            </div>
+          </div>
+          <div id="property-type-breakdown" class="breakdown-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Python + SQL ETL &amp; Outlier Normalization Lift</h2>
+              <p class="card-desc">Empirical impact of IQR + Modified Z-Score normalization on modeling reliability.</p>
+            </div>
+            <span class="badge badge-green">Data Hygiene Audit</span>
+          </div>
+          <div id="quality-audit-panel" class="audit-grid"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: Submarket Yield & Valuation Quadrant -->
+    <section id="tab-submarkets" class="tab-panel">
+      <div class="grid-two-wide">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Submarket Yield vs. CMA Undervaluation Matrix</h2>
+              <p class="card-desc">Top-right quadrant highlights High-Yield Undervalued submarkets (size = sales volume).</p>
+            </div>
+            <span class="badge badge-green">Investment Quadrants</span>
+          </div>
+          <div id="chart-quadrant" class="chart-container"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Submarket Yield Leaderboard</h2>
+              <p class="card-desc">Click any neighborhood row to drill into its CMA opportunities.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="submarket-table">
+              <thead>
+                <tr>
+                  <th>Neighborhood</th>
+                  <th>Sold $/SqFt</th>
+                  <th>YoY</th>
+                  <th>Cap Rate</th>
+                  <th>CMA Disc</th>
+                  <th>Yield Score</th>
+                  <th>Quadrant</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: Automated CMA Deal Finder -->
+    <section id="tab-cma" class="tab-panel">
+      <div class="cma-layout">
+        <article class="card cma-list-card">
+          <div class="card-header">
+            <div>
+              <h2>Automated CMA Opportunities</h2>
+              <p class="card-desc">Click a listing to inspect its Hedonic vs. Comparable Sales valuation &amp; top 5 sold comps.</p>
+            </div>
+            <input type="search" id="cma-search" class="search-input" placeholder="Search MLS ID, address, neighborhood..." />
+          </div>
+          <div class="table-wrap cma-table-wrap">
+            <table id="cma-table">
+              <thead>
+                <tr>
+                  <th>MLS ID</th>
+                  <th>Neighborhood</th>
+                  <th>Type</th>
+                  <th>SqFt</th>
+                  <th>List Price</th>
+                  <th>Fair Value</th>
+                  <th>Disc %</th>
+                  <th>Cap Rate</th>
+                  <th>Score</th>
+                  <th>Tier</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="card cma-inspector-card" id="cma-inspector">
+          <div class="card-header">
+            <div>
+              <h2>Comparable Sales (Comps) Inspector</h2>
+              <p class="card-desc">Select an active listing from the table</p>
+            </div>
+          </div>
+          <div id="inspector-body" class="inspector-empty">
+            Select a property row to view automated comp matching details.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+  </div>
+
+  <script src="dashboard_data.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
